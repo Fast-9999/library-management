@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <title>HUTECH Library - Home</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- 1. HIỆU ỨNG NỀN CHUYỂN ĐỘNG (KEN BURNS EFFECT) --- */
+        .hero-section {
+            position: relative;
+            padding: 150px 0;
+            border-radius: 20px;
+            margin-bottom: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            overflow: hidden;
+            color: white;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Ảnh nền phong cách Cổ điển & Uy nghi */
+            background: url('https://images.pexels.com/photos/2041540/pexels-photo-2041540.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+            /* Animation Ken Burns: Zoom chậm và dịch chuyển nhẹ trong 30s */
+            animation: kenBurns 30s ease-in-out infinite alternate;
+        }
+
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 0;
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.15) translate(-2%, -2%); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* --- CSS CHO CON TRỎ NHẤP NHÁY (CURSOR) --- */
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #fff;
+            animation: blink 0.7s infinite;
+            margin-left: 5px;
+            vertical-align: middle;
+            height: 1em; /* Chiều cao bằng chữ */
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Giữ chiều cao cố định cho H1 để khi xóa hết chữ layout không bị giật */
+        h1.dynamic-header {
+            min-height: 1.5em;
+        }
+
+        /* --- CÁC HIỆU ỨNG KHÁC --- */
+        .floating-icon { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+        }
+        .book-card-home img {
+            height: 250px; object-fit: cover; transition: transform 0.5s ease;
+        }
+        .book-card-home:hover img { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4 mb-5">
+
+    <div class="hero-section text-center">
+        <div class="container-fluid py-3 hero-content">
+            <h1 class="display-4 fw-bold animate__animated animate__fadeInDown dynamic-header">
+                <span id="dynamic-text"></span><span class="typing-cursor"></span>
+            </h1>
+
+            <p class="col-md-8 fs-5 mx-auto mt-3 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                Khám phá kho tàng tri thức vô tận. Nơi những giấc mơ bắt đầu.
+            </p>
+
+            <div class="mt-4 animate__animated animate__zoomIn" style="animation-delay: 0.6s;">
+                <a class="btn btn-primary btn-lg px-5 me-2 rounded-pill fw-bold shadow-lg" href="/books" role="button">
+                    <i class="bi bi-book-half me-2"></i> Khám Phá Ngay
+                </a>
+                <a sec:authorize="!isAuthenticated()" class="btn btn-outline-light btn-lg px-5 rounded-pill fw-bold" href="/register" role="button">
+                    Đăng Ký
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-5" data-aos="fade-up" data-aos-duration="1000">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-primary"><i class="bi bi-stars floating-icon d-inline-block"></i> Sách Mới Về</h3>
+            <a href="/books" class="btn btn-outline-primary btn-sm rounded-pill">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-4 g-4">
+            <div class="col" th:each="book, iterStat : ${books}"
+                 data-aos="fade-up"
+                 th:attr="data-aos-delay=${iterStat.index * 100}">
+
+                <div class="card h-100 shadow-sm border-0 book-card-home overflow-hidden">
+                    <a th:href="@{/books/{id}(id=${book.id})}">
+                        <img th:src="${book.image != null ? '/images/' + book.image : 'https://via.placeholder.com/200x300'}"
+                             class="card-img-top" alt="Book Cover">
+                    </a>
+                    <div class="card-body text-center bg-white position-relative" style="z-index: 2;">
+                        <h6 class="card-title fw-bold text-truncate">
+                            <a th:href="@{/books/{id}(id=${book.id})}" class="text-decoration-none text-dark" th:text="${book.title}">Tên sách</a>
+                        </h6>
+                        <p class="text-danger fw-bold mb-2" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row align-items-md-stretch g-4">
+        <div class="col-md-4" data-aos="flip-up" data-aos-delay="0">
+            <div class="h-100 p-5 text-white bg-dark rounded-3 shadow glass-card" style="background: #212529 !important; border: none;">
+                <div class="feature-icon text-warning floating-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                <h3>Cập Nhật Nhanh</h3>
+                <p class="text-white-50">Sách mới được cập nhật liên tục hàng ngày.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="flip-up" data-aos-delay="200">
+            <div class="h-100 p-5 bg-light border-0 rounded-3 shadow glass-card">
+                <div class="feature-icon text-primary floating-icon" style="animation-delay: 0.5s;"><i class="bi bi-shield-check"></i></div>
+                <h3>Uy Tín</h3>
+                <p class="text-muted">Tất cả sách đều có bản quyền và được tuyển chọn kỹ lưỡng.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="flip-up" data-aos-delay="400">
+            <div class="h-100 p-5 text-white bg-primary rounded-3 shadow glass-card" style="background: #0d6efd !important; border: none;">
+                <div class="feature-icon floating-icon" style="animation-delay: 1s;"><i class="bi bi-people-fill"></i></div>
+                <h3>Cộng Đồng</h3>
+                <p class="text-white-50">Kết nối với hàng ngàn sinh viên khác qua phòng Chat.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="height: 50px;"></div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ once: false, offset: 50, duration: 800 });
+
+    // 👇 LOGIC GÕ MÁY CHỮ (TYPEWRITER EFFECT) 👇
+    const phrases = [
+        "Chào mừng đến với HUTECH Library",
+        "Trang web này được làm bởi Lâm Tấn Phát",
+        "Khơi nguồn tri thức - Thắp sáng tương lai",
+        "Học tập hôm nay - Thành công ngày mai"
+    ];
+
+    const textElement = document.getElementById("dynamic-text");
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typeSpeed = 100; // Tốc độ gõ (càng nhỏ càng nhanh)
+
+    function typeEffect() {
+        const currentPhrase = phrases[phraseIndex];
+
+        if (isDeleting) {
+            // Đang xóa: Giảm ký tự
+            textElement.innerText = currentPhrase.substring(0, charIndex - 1);
+            charIndex--;
+            typeSpeed = 50; // Tốc độ xóa nhanh hơn gõ
+        } else {
+            // Đang gõ: Tăng ký tự
+            textElement.innerText = currentPhrase.substring(0, charIndex + 1);
+            charIndex++;
+            typeSpeed = 100; // Tốc độ gõ bình thường
+        }
+
+        if (!isDeleting && charIndex === currentPhrase.length) {
+            // Gõ xong câu -> Dừng 3 giây rồi mới xóa
+            isDeleting = true;
+            typeSpeed = 3000; // 👇 Thời gian chờ 3s (như ní yêu cầu)
+        } else if (isDeleting && charIndex === 0) {
+            // Xóa xong câu -> Chuyển sang câu tiếp theo
+            isDeleting = false;
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            typeSpeed = 200; // Dừng xíu trước khi gõ câu mới
+        }
+
+        setTimeout(typeEffect, typeSpeed);
+    }
+
+    // Bắt đầu hiệu ứng khi trang tải xong
+    document.addEventListener('DOMContentLoaded', typeEffect);
+
+</script>
+
+</body>
+</html>

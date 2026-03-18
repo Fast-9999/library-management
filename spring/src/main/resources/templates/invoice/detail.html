@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Chi Tiết Hóa Đơn</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <style>
+        /* CSS để khi in sẽ ẩn các nút không cần thiết */
+        @media print {
+            .no-print { display: none !important; }
+            .card { border: none !important; shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a href="/invoices" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer"></i> In Hóa Đơn
+        </button>
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-5">
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h2 class="fw-bold text-primary"><i class="bi bi-book-half"></i> HUTECH Library</h2>
+                    <p class="text-muted mb-0">Khu Công nghệ cao, TP. Thủ Đức, TP.HCM</p>
+                    <p class="text-muted">Email: library@hutech.edu.vn</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h4 class="fw-bold text-uppercase">Hóa Đơn</h4>
+                    <p class="mb-1">Mã hóa đơn: <strong th:text="'#' + ${invoice.id}"></strong></p>
+                    <p class="mb-1">Ngày lập: <span th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    <div class="mt-2">
+                        <span class="badge bg-success fs-6 px-3 py-2 text-uppercase">Đã Thanh Toán</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle">
+                    <thead class="bg-light text-uppercase small text-muted">
+                    <tr>
+                        <th style="width: 50%">Sách</th>
+                        <th class="text-center">Số Lượng</th>
+                        <th class="text-end">Đơn Giá</th>
+                        <th class="text-end">Thành Tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail : ${invoice.invoiceDetails}" class="border-bottom">
+                        <td>
+                            <div class="d-flex align-items-center py-2">
+                                <img th:src="${detail.book.image != null ? '/images/' + detail.book.image : 'https://via.placeholder.com/50'}"
+                                     class="rounded border me-3"
+                                     style="width: 50px; height: 70px; object-fit: cover;">
+                                <div>
+                                    <span class="fw-bold d-block" th:text="${detail.book.title}">Tên Sách</span>
+                                    <small class="text-muted">Mã sách: <span th:text="${detail.book.id}"></span></small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center" th:text="${detail.quantity}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')}"></td>
+                        <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(detail.price * detail.quantity, 0, 'COMMA', 0, 'POINT')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <p class="text-muted small">Cảm ơn bạn đã sử dụng dịch vụ của thư viện HUTECH. Chúc bạn đọc sách vui vẻ!</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="bg-light p-3 rounded">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold">Tạm tính:</span>
+                            <span th:text="${#numbers.formatDecimal(invoice.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold fs-5 text-primary">TỔNG CỘNG:</span>
+                            <span class="fw-bold fs-5 text-danger" th:text="${#numbers.formatDecimal(invoice.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-footer bg-white text-center text-muted small py-3 no-print">
+            Hóa đơn điện tử được tạo tự động bởi hệ thống HUTECH Library.
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

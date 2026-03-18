@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Chi Tiết Sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-5 mb-5">
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/books" class="text-decoration-none">Sách</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${book.title}">Tên sách</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-lg border-0 rounded-3 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-5 bg-light d-flex align-items-center justify-content-center p-4">
+                <img th:src="${book.image != null ? '/images/' + book.image : 'https://via.placeholder.com/400x600'}"
+                     class="img-fluid rounded shadow-sm"
+                     alt="Book Cover"
+                     style="max-height: 500px; width: auto; object-fit: contain;">
+            </div>
+
+            <div class="col-md-7">
+                <div class="card-body p-5">
+                    <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-2 rounded-pill"
+                          th:text="${book.category != null ? book.category.name : 'Chưa phân loại'}">
+                    </span>
+
+                    <h1 class="fw-bold text-dark mb-3" th:text="${book.title}">Tên Sách</h1>
+
+                    <h3 class="text-danger fw-bold mb-4">
+                        <span th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                    </h3>
+
+                    <ul class="list-unstyled mb-4 text-muted">
+                        <li class="mb-2"><i class="bi bi-person-circle me-2"></i> Tác giả: <strong class="text-dark" th:text="${book.author}"></strong></li>
+                        <li class="mb-2"><i class="bi bi-upc-scan me-2"></i> Mã sách: <span th:text="'BOOK-' + ${book.id}"></span></li>
+                    </ul>
+
+                    <hr class="text-muted opacity-25">
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark"><i class="bi bi-file-text me-2"></i>Giới thiệu nội dung:</h6>
+                        <p class="text-muted" style="text-align: justify; white-space: pre-line;"
+                           th:text="${book.description != null && !book.description.isEmpty() ? book.description : 'Đang cập nhật nội dung cho cuốn sách này...'}">
+                        </p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex gap-3">
+                        <form th:action="@{/books/add-to-cart}" method="post" class="flex-grow-1">
+                            <input type="hidden" name="id" th:value="${book.id}">
+                            <input type="hidden" name="name" th:value="${book.title}">
+                            <input type="hidden" name="price" th:value="${book.price}">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm"
+                                    onclick="return confirm('Thêm sách này vào giỏ hàng?')">
+                                <i class="bi bi-cart-plus me-2"></i> Thêm Vào Giỏ
+                            </button>
+                        </form>
+
+                        <a href="/books" class="btn btn-outline-secondary btn-lg px-4" title="Quay lại danh sách">
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <h4 class="fw-bold mb-4 text-primary"><i class="bi bi-stars"></i> Có thể bạn cũng thích</h4>
+
+        <div th:if="${relatedBooks == null || relatedBooks.empty}" class="alert alert-light border text-center text-muted">
+            Chưa có sách tương tự để gợi ý.
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-4 g-4" th:if="${relatedBooks != null && !relatedBooks.empty}">
+            <div class="col" th:each="related : ${relatedBooks}">
+                <div class="card h-100 shadow-sm border-0">
+                    <a th:href="@{/books/{id}(id=${related.id})}">
+                        <img th:src="${related.image != null ? '/images/' + related.image : 'https://via.placeholder.com/200x300'}"
+                             class="card-img-top"
+                             style="height: 250px; object-fit: cover;"
+                             alt="Related Book">
+                    </a>
+
+                    <div class="card-body p-3 text-center">
+                        <h6 class="card-title fw-bold text-truncate">
+                            <a th:href="@{/books/{id}(id=${related.id})}" class="text-decoration-none text-dark"
+                               th:text="${related.title}">Tên sách</a>
+                        </h6>
+
+                        <p class="text-danger fw-bold small mb-2"
+                           th:text="${#numbers.formatDecimal(related.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </p>
+
+                        <a th:href="@{/books/{id}(id=${related.id})}" class="btn btn-outline-primary btn-sm w-100 rounded-pill">
+                            Xem Ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

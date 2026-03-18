@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Your Cart</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4 mb-5">
+    <h2 class="text-primary fw-bold mb-4"><i class="bi bi-cart3"></i> Giỏ Hàng Của Bạn</h2>
+
+    <div class="row" th:if="${not #lists.isEmpty(cart.cartItems)}">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Sách</th>
+                            <th class="text-center">Số Lượng</th>
+                            <th>Đơn Giá</th>
+                            <th>Thành Tiền</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cart.cartItems}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="ms-2">
+                                        <h6 class="mb-0 fw-bold" th:text="${item.bookName}">Book Name</h6>
+                                        <small class="text-muted">ID: <span th:text="${item.bookId}"></span></small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                <input type="number" min="1" th:value="${item.quantity}"
+                                       th:attr="data-id=${item.bookId}"
+                                       class="form-control form-control-sm text-center d-inline-block quantity"
+                                       style="width: 70px;">
+                            </td>
+
+                            <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></td>
+
+                            <td class="fw-bold text-primary"
+                                th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')}"></td>
+
+                            <td class="text-end">
+                                <a class="btn btn-outline-danger btn-sm border-0"
+                                   th:href="@{/cart/removeFromCart/{id}(id=${item.bookId})}"
+                                   title="Xóa sách này">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a href="/books" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Tiếp tục xem sách</a>
+                <a class="btn btn-outline-danger" th:href="@{/cart/clearCart}"
+                   onclick="return confirm('Bạn có chắc muốn xóa sạch giỏ hàng?')">
+                    <i class="bi bi-x-circle"></i> Xóa tất cả
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">Tóm Tắt Đơn Hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tạm tính:</span>
+                        <span class="fw-bold" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Tổng cộng:</span>
+                        <span class="fs-5 fw-bold text-danger" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <a class="btn btn-success btn-lg" th:href="@{/cart/checkout}"
+                           onclick="return confirm('Xác nhận thanh toán đơn hàng này?')">
+                            <i class="bi bi-credit-card-2-front"></i> Thanh Toán Ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center py-5" th:if="${#lists.isEmpty(cart.cartItems)}">
+        <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+        <h3 class="mt-3">Giỏ hàng của bạn đang trống</h3>
+        <p class="text-muted">Có vẻ như bạn chưa chọn cuốn sách nào.</p>
+        <a class="btn btn-primary btn-lg mt-3" href="/books">
+            <i class="bi bi-book"></i> Đi mua sắm ngay
+        </a>
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+<script th:src="@{/js/cart.js}"></script>
+
+</body>
+</html>
